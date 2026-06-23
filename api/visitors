@@ -1,0 +1,20 @@
+const { BetaAnalyticsDataClient } = require('@google-analytics/data');
+
+const client = new BetaAnalyticsDataClient({
+  credentials: JSON.parse(process.env.GA4_KEY)
+});
+
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cache-Control', 's-maxage=30');
+  try {
+    const [r] = await client.runRealtimeReport({
+      property: `properties/${process.env.GA4_PROPERTY_ID}`,
+      metrics: [{ name: 'activeUsers' }],
+    });
+    const count = r.rows?.[0]?.metricValues?.[0]?.value || '0';
+    res.json({ activeUsers: parseInt(count) });
+  } catch(e) {
+    res.json({ activeUsers: 0 });
+  }
+};
